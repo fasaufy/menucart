@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { db } from "@/lib/db";
+import { EVENTS_ENABLED } from "@/lib/events/config";
 import { captureTesterCode, flushEvents } from "@/lib/events/track";
 
 /**
@@ -10,6 +12,11 @@ import { captureTesterCode, flushEvents } from "@/lib/events/track";
  */
 export function EventsRunner() {
   useEffect(() => {
+    if (!EVENTS_ENABLED) {
+      // The test is over: forget what this phone still had queued.
+      void db.events.clear().catch(() => {});
+      return;
+    }
     void captureTesterCode(location.search).then((had) => {
       if (!had) return;
       const url = new URL(location.href);

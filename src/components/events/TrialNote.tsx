@@ -1,6 +1,7 @@
 "use client";
 
 import { db } from "@/lib/db";
+import { EVENTS_ENABLED } from "@/lib/events/config";
 import { useMeta, useSettings } from "@/lib/hooks";
 import { getStrings } from "@/lib/strings";
 
@@ -9,7 +10,7 @@ export function TrialNote() {
   const seen = useMeta("trialNote");
   const t = getStrings(useSettings()?.language);
   // undefined while loading: show nothing rather than flash it.
-  if (seen !== null) return null;
+  if (!EVENTS_ENABLED || seen !== null) return null;
   return (
     <div role="status" className="mx-5 mt-3 flex items-center gap-3 rounded-card bg-notice px-4 py-3 shadow-float">
       <p className="min-w-0 flex-1 text-meta">{t.trial.note}</p>

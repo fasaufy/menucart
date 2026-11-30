@@ -1,4 +1,5 @@
 import { db, getMeta } from "../db";
+import { EVENTS_ENABLED } from "./config";
 import { MAX_BATCH, TESTER_CODE, type EventName, type EventProps } from "./protocol";
 
 // Usage events for the tester week: written to the device first, sent in
@@ -9,6 +10,7 @@ import { MAX_BATCH, TESTER_CODE, type EventName, type EventProps } from "./proto
  * The tester code is read now, so events made before a code arrives stay without one.
  */
 export async function track(name: EventName, props: EventProps = {}) {
+  if (!EVENTS_ENABLED) return;
   try {
     const tester = (await getMeta("tester"))?.code ?? null;
     await db.events.add({ id: crypto.randomUUID(), name, props, at: Date.now(), tester });
@@ -71,6 +73,7 @@ export async function flushEvents() {
 
 /** First dish added to a week: the start of planning time (H2). */
 export async function markPlanningStart(weekStart: string) {
+  if (!EVENTS_ENABLED) return;
   const row = (await getMeta("planning")) ?? { id: "planning" as const, weeks: {} };
   if (row.weeks[weekStart]?.firstDishAt) return;
   row.weeks[weekStart] = { ...row.weeks[weekStart], firstDishAt: Date.now() };
@@ -82,6 +85,7 @@ export async function markPlanningStart(weekStart: string) {
  * with the minutes since the first dish was added (none if every dish came from the sample).
  */
 export async function trackListGenerated(weekStart: string, props: { dish_count: number; total: number; budget_set: boolean }) {
+  if (!EVENTS_ENABLED) return;
   try {
     await track("list_generated", { week_start: weekStart, ...props });
     const row = (await getMeta("planning")) ?? { id: "planning" as const, weeks: {} };

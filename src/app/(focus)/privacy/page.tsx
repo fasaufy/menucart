@@ -6,7 +6,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="Draft · 17 November 2026"
+      updated="Draft · 30 November 2026"
       sections={[
         {
           heading: "What we store, and where",
@@ -88,11 +88,10 @@ export default function PrivacyPage() {
           heading: "How the app is used (trial)",
           body: (
             <p>
-              During our trial, MenuCart records how the app is used so we can improve it: for example that a dish was
-              added, a list was made or sent, an item was ticked, with the week, counts and totals. We don&apos;t
-              record dish names, notes, your email or your location. Events are tied to a random code for this device
-              (and your account if you&apos;re signed in, or the tester code from your invite link), stored in our own
-              database, and never shared or sold. We delete them when the trial ends, or with your account.
+              During our trial in November 2026, MenuCart recorded how the app was used, for example that a dish was
+              added or a list was sent, with the week, counts and totals, but never dish names, notes, your email or
+              your location. The trial has ended: those records have been deleted, and the app no longer records how
+              it is used.
             </p>
           ),
         },

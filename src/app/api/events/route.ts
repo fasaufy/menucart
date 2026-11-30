@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { EVENTS_ENABLED } from "@/lib/events/config";
 import { cleanBatch } from "@/lib/events/protocol";
 import { currentUserId } from "@/server/auth";
 import { getDb, schema } from "@/server/db";
 
-/** Only the live site records, so local runs and previews don't mix into the test data. */
-const RECORDING = process.env.VERCEL_ENV === "production" || process.env.EVENTS_RECORD === "1";
+/** Only the live site records, so local runs and previews don't mix into the test data. Off between tests. */
+const RECORDING =
+  EVENTS_ENABLED && (process.env.VERCEL_ENV === "production" || process.env.EVENTS_RECORD === "1");
 const MAX_BODY = 64_000;
 
 /** Usage events from a device's queue (tester week). Ids are made on the device, so a retry never counts twice. */
