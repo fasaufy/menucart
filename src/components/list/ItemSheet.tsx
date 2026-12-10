@@ -1,5 +1,6 @@
 "use client";
 
+import { dishText } from "@/lib/dishes/text-id";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card, Group, rowDivider } from "@/components/ui/Group";
@@ -338,7 +339,7 @@ function CheaperChoices({
               <input type="radio" name="cheaper" checked={choice === o.id} onChange={() => setChoice(o.id)} className={`mt-0.5 ${radioClasses}`} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-body font-medium">{nameOf(o)}</span>
-                <span className="text-xs text-text-muted">{o.note}</span>
+                <span className="text-xs text-text-muted">{dishText(o.note, language)}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
                 <span className="text-sm font-semibold">{formatRupiah(o.cost, { estimated: true })}</span>
@@ -357,7 +358,7 @@ function CheaperChoices({
         <Button
           onClick={async () => {
             // Buy this instead; its price replaces the original's in the week's total.
-            await replaceItem(weekId, item.key, nameOf(chosen), chosen.cost);
+            await replaceItem(weekId, item.key, chosen.id);
             onDone();
           }}
         >

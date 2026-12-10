@@ -1,5 +1,5 @@
 import { toBase } from "../list/units";
-import { PASAR } from "./pasar";
+import { PASAR, perUnit } from "./pasar";
 
 // Switching an ingredient between grams and pieces in the dish editor
 // ("2 pcs" eggs ↔ "120 g") keeps the amount, using the piece weight.
@@ -13,7 +13,7 @@ const GRAMS: Record<string, number> = { g: 1, kg: 1000 };
 export function convertAmount(key: string, qty: number, from: string, to: string): number | undefined {
   const entry = PASAR[key as keyof typeof PASAR];
   if (!entry || entry.base !== "g" || from === to) return undefined;
-  const gramsPer = (unit: string) => GRAMS[unit] ?? entry.per?.[toBase({ qty: 1, unit }).unit];
+  const gramsPer = (unit: string) => GRAMS[unit] ?? perUnit(entry, toBase({ qty: 1, unit }).unit);
   const a = gramsPer(from);
   const b = gramsPer(to);
   if (!a || !b) return undefined;

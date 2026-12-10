@@ -42,6 +42,15 @@ export type PasarEntry = {
   price: number | { bapanas: string };
 };
 
+/**
+ * Base amount (g, ml or pcs) in one recipe `unit` of this ingredient, or undefined.
+ * `unit` is a base-family unit ("pcs", "clove", "tsp"...). A "piece" of an
+ * ingredient counted in pcs (an egg, a tomato) is one pcs.
+ */
+export function perUnit(entry: PasarEntry, unit: string): number | undefined {
+  return entry.per?.[unit] ?? (unit === "piece" ? entry.per?.pcs : undefined);
+}
+
 const kg = (step = 0.25) => ({ unit: "kg" as const, size: 1000, step });
 const unit = (u: SellUnit, size: number, step = 1) => ({ unit: u, size, step });
 const bapanas = (commodity: string) => ({ bapanas: commodity });
@@ -124,7 +133,7 @@ export const PASAR: Partial<Record<IngredientKey, PasarEntry>> = {
   yogurt: { base: "g", sell: unit("cup", 200), price: 12_000 },
   parmesan: { base: "g", sell: unit("bungkus", 80), price: 55_000 },
   mozzarella: { base: "g", sell: unit("bungkus", 200), price: 45_000 },
-  cheddar: { base: "pcs", per: { slice: 1 }, sell: unit("bungkus", 10), price: 22_000 },
+  cheddar: { base: "pcs", per: { slice: 1, g: 0.05 }, sell: unit("bungkus", 10), price: 22_000 },
 
   // ── Rice, noodles, bread ─────────────────────────────────────────────
   rice: { base: "g", sell: kg(0.5), price: bapanas("Beras Medium") },

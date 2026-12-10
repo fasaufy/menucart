@@ -1,5 +1,6 @@
 "use client";
 
+import { dishText } from "@/lib/dishes/text-id";
 import { useMemo, useState } from "react";
 import { DishEditor } from "@/components/dish/DishEditor";
 import { ChevronDownIcon, PencilIcon } from "@/components/icons";
@@ -107,6 +108,7 @@ function AddDish({
   recentIds,
   halalMode,
   t,
+  language,
   onDone,
   replacing,
 }: Props & { replacing?: number }) {
@@ -175,7 +177,7 @@ function AddDish({
                   className="flex min-h-tap w-full flex-col items-start gap-1 py-3 text-left"
                 >
                   <span className="text-body leading-[1.4] font-medium">{dish.name}</span>
-                  <span className="text-xs text-text-muted">{dishMeta(dish, t)}</span>
+                  <span className="text-xs text-text-muted">{dishMeta(dish, t, language)}</span>
                   {halalMode && hasNonHalal(dish) && <HalalBadge t={t} status="non_halal" />}
                 </button>
               </li>
@@ -201,13 +203,13 @@ function AddDish({
   );
 }
 
-function dishMeta(dish: Dish, t: Strings) {
+function dishMeta(dish: Dish, t: Strings, language: Language) {
   const count = t.sheet.ingredients(dish.ingredients.length);
   if (dish.source === "user") {
     if (dish.ingredients.length) return `${t.sheet.ownDish} · ${count}`;
     return AI_GENERATION_ENABLED && dish.aiStatus === "pending" ? `${t.sheet.ownDish} · ${t.plan.aiWorking}` : t.sheet.ownDish;
   }
-  return dish.cuisine ? `${dish.cuisine} · ${count}` : count;
+  return dish.cuisine ? `${dishText(dish.cuisine, language)} · ${count}` : count;
 }
 
 function Chips({
@@ -250,6 +252,7 @@ function ManageDish({
   moveOptions,
   emptyMeals,
   t,
+  language,
   onDone,
   onChange,
   onEditIngredients,
@@ -270,7 +273,7 @@ function ManageDish({
         <Card className="flex-row items-center gap-6">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
             <p className="text-base leading-[1.4] font-medium">{entry.dishName}</p>
-            {dish && <p className="text-xs text-text-muted">{dishMeta(dish, t)}</p>}
+            {dish && <p className="text-xs text-text-muted">{dishMeta(dish, t, language)}</p>}
             {halalMode && dish && hasNonHalal(dish) && <HalalBadge t={t} status="non_halal" />}
           </div>
           {dish && (

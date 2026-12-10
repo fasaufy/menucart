@@ -1,5 +1,6 @@
 "use client";
 
+import { withLikelySwaps } from "@/lib/dishes/swaps";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -108,7 +109,7 @@ export function Planner() {
   /** "≈Rp9.000 · 2 portions", plus a freshness note: the dish's share of what the week will cost. */
   const costLine = (dish: Dish | undefined, day: Day) => {
     if (!dish?.ingredients.length || !week || !settings) return undefined;
-    const { cost } = dishCost(dish, week.lines, settings.householdSize, settings.city);
+    const { cost } = dishCost(settings.halalMode ? withLikelySwaps(dish) : dish, week.lines, settings.householdSize, settings.city);
     const line = t.plan.dishCost(formatRupiah(cost, { estimated: true }), settings.householdSize);
     const note = notes.get(`${day}:${dish.id}`);
     if (!note) return { text: line };

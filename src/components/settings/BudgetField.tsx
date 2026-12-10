@@ -76,13 +76,13 @@ export function BudgetField({ value, householdSize, onChange, t }: Props) {
               onClick={() => pick(amount)}
               className={`${chipClasses} min-w-16`}
             >
-              {formatRb(amount)}
+              {formatRb(amount, t.budget.thousands)}
             </button>
           ))}
         </div>
       </Card>
       <p id="budget-hint" aria-live="polite" className={`px-3.5 py-3 text-meta ${low ? "text-halal-flag-text" : "text-text-muted"}`}>
-        {low ? t.budget.low(`Rp${formatRb(value ?? 0)}`, householdSize) : t.budget.hint}
+        {low ? t.budget.low(`Rp${formatRb(value ?? 0, t.budget.thousands)}`, householdSize) : t.budget.hint}
       </p>
     </Group>
   );

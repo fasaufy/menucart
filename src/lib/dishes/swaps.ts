@@ -235,6 +235,18 @@ export function effectiveIngredients(dish: Dish): Ingredient[] {
   });
 }
 
+/**
+ * The dish as the list will most likely have it: undecided non-halal
+ * ingredients take their top-ranked swap, which the review preselects and
+ * "Always apply halal swaps" picks. For the planner's money before Generate.
+ */
+export function withLikelySwaps(dish: Dish): Dish {
+  const pending = pendingSwaps(dish);
+  if (!pending.length) return dish;
+  const likely = Object.fromEntries(pending.map((i) => [i.key, SWAP_RULES.get(i.key)!.options[0].id]));
+  return { ...dish, swaps: { ...dish.swaps, ...likely } };
+}
+
 /** Non-halal ingredients the user hasn't decided on yet (no swap, not "keep"). */
 export function pendingSwaps(dish: Dish): Ingredient[] {
   return dish.ingredients.filter(

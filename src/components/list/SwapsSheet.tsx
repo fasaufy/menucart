@@ -61,7 +61,7 @@ export function SwapsSheet({ open, items, weekId, city, t, language, onOpenItem,
                   size="sm"
                   fullWidth={false}
                   className="min-h-tap px-4"
-                  onClick={() => replaceItem(weekId, item.key, nameOf(best), best.cost)}
+                  onClick={() => replaceItem(weekId, item.key, best.id)}
                 >
                   {t.swaps.use}
                 </Button>

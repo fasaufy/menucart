@@ -1,5 +1,6 @@
 "use client";
 
+import { withLikelySwaps } from "./dishes/swaps";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useMemo } from "react";
 import { db, getMeta, getSettings } from "./db";
@@ -93,7 +94,9 @@ export function useWeekMoney(weekId: string | null) {
       db.listItems.where("weekId").equals(weekId).toArray(),
     ]);
     const buyBy = (await getMeta("buyBy"))?.byKey ?? {};
-    const { put } = reconcile(existing, mergeDishes(dishes, settings.householdSize), weekId, 0, buyBy);
+    // Halal mode: price undecided non-halal ingredients as their likely swap, as the list will be.
+    const planned = settings.halalMode ? dishes.map(withLikelySwaps) : dishes;
+    const { put } = reconcile(existing, mergeDishes(planned, settings.householdSize), weekId, 0, buyBy);
     return { lines: new Map(put.map((i) => [i.key, i])), money: weekMoney(put, settings.weeklyBudget, settings.city) };
   }, [weekId]);
 }

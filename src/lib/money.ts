@@ -14,10 +14,10 @@ export function formatRupiah(amount: number, { estimated = false } = {}): string
   return `${sign}${estimated ? "≈" : ""}Rp${rupiahNumber(amount)}`;
 }
 
-/** "150rb" for whole thousands; anything else falls back to the full number. */
-export function formatRb(amount: number): string {
+/** "150rb" ("150k" in English) for whole thousands; anything else falls back to the full number. */
+export function formatRb(amount: number, thousands = "rb"): string {
   const rounded = Math.round(amount);
-  return rounded % 1000 === 0 ? `${rounded / 1000}rb` : rupiahNumber(rounded);
+  return rounded % 1000 === 0 ? `${rounded / 1000}${thousands}` : rupiahNumber(rounded);
 }
 
 /** Digits typed into an amount field ("Rp 200.000", "200000") → 200000; nothing typed → 0. */

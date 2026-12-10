@@ -1,5 +1,6 @@
 "use client";
 
+import { dishText } from "@/lib/dishes/text-id";
 import { memo, useCallback, useState } from "react";
 import { ChevronDownIcon, CloseIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -14,8 +15,9 @@ import {
   saveDishIngredients,
   searchIngredients,
   setSwapChoices,
-  UNITS,
+  unitsFor,
 } from "@/lib/dishes/edit";
+import { PASAR } from "@/lib/prices/pasar";
 import { replacementLines, SWAP_RULES } from "@/lib/dishes/swaps";
 import { formatQty } from "@/components/list/format";
 import { ReportIngredient } from "./ReportIngredient";
@@ -185,6 +187,14 @@ export function DishEditor({ dish, t, language, halalMode, onDone }: Props) {
   );
 }
 
+/** "butir" for eggs, "siung" for cloves: the unit in the UI language, counted the way sellers count. */
+function unitLabel(key: string, unit: string, t: Strings) {
+  const entry = PASAR[key as keyof typeof PASAR];
+  // Only when a "pcs" is what sellers count: an egg is a butir, but a pcs of garlic is a bulb, not a siung.
+  if (unit === "pcs" && entry?.piece && entry.piece.grams === entry.per?.pcs) return t.pasarUnits[entry.piece.unit](2);
+  return t.unitNames[unit] ?? unit;
+}
+
 function nameIn(language: Language, i: Ingredient) {
   return language === "id" ? (i.localName ?? i.name) : i.name;
 }
@@ -278,9 +288,9 @@ const IngredientCard = memo(function IngredientCard({
               }}
               className={selectClasses}
             >
-              {[...new Set([...UNITS, line.unit])].map((u) => (
+              {unitsFor(line.key, line.unit).map((u) => (
                 <option key={u} value={u}>
-                  {u}
+                  {unitLabel(line.key, u, t)}
                 </option>
               ))}
             </select>
@@ -342,7 +352,7 @@ function SwapControls({
               {t.swap.tag}: {summary}
             </>
           ) : (
-            (summary ?? rule.role)
+            (summary ?? dishText(rule.role, language))
           )}
         </span>
         <span className="flex shrink-0 gap-1">

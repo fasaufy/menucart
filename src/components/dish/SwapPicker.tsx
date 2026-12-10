@@ -1,5 +1,6 @@
 "use client";
 
+import { dishText } from "@/lib/dishes/text-id";
 import { formatQty } from "@/components/list/format";
 import { overlineClasses } from "@/components/ui/Input";
 import { radioCardClasses, radioClasses } from "@/components/ui/Radio";
@@ -49,7 +50,7 @@ export function SwapPicker({ original, rule, value, onChange, factor, name, t, l
             />
             <span className="flex flex-col gap-0.5">
               <span className="text-body leading-[1.4] font-medium">{title}</span>
-              {option && <span className="text-xs text-text-muted">{option.note}</span>}
+              {option && <span className="text-xs text-text-muted">{dishText(option.note, language)}</span>}
             </span>
           </label>
         );

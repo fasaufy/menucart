@@ -1,6 +1,7 @@
 import { mergeDishes } from "../list/merge";
+import { replacementIngredients } from "../list/replacement";
 import type { Amount, City, Dish, ListItem } from "../types";
-import { PASAR, type PasarEntry, type SellUnit } from "./pasar";
+import { PASAR, perUnit, type PasarEntry, type SellUnit } from "./pasar";
 import { SOURCES, type SourceInfo } from "./sources";
 
 // Pure money logic: what to buy at the pasar for a list line, what it costs,
@@ -27,7 +28,7 @@ export function neededBase(amounts: Amount[], entry: PasarEntry): number | undef
   for (const { qty, unit } of amounts) {
     // Grams and millilitres are close enough for sauces, milk and oil.
     const same = unit === entry.base || (entry.base !== "pcs" && (unit === "g" || unit === "ml"));
-    const factor = same ? 1 : entry.per?.[unit];
+    const factor = same ? 1 : perUnit(entry, unit);
     if (factor === undefined) return undefined;
     total += qty * factor;
   }
@@ -75,6 +76,7 @@ export type LinePrice = { cost: number; source: SourceInfo; estimated: boolean }
 export function linePrice(item: ListItem, city: City): LinePrice | undefined {
   let price: LinePrice | undefined;
   if (item.userPrice !== undefined) price = { cost: item.userPrice, source: { id: "user", area: city.name }, estimated: false };
+  else if (item.replacedBy) price = replacementPrice(item, city);
   else {
     const quote = quoteItem(item, city);
     price = quote && { cost: quote.cost, source: quote.source, estimated: true };
@@ -84,6 +86,15 @@ export function linePrice(item: ListItem, city: City): LinePrice | undefined {
     return { cost: item.boughtPrice, source: price?.source ?? { id: "user", area: city.name }, estimated: price?.estimated ?? false };
   }
   return price;
+}
+
+/** A replacement's estimate: every part priced, or none (the original's price never stands in for it). */
+function replacementPrice(item: ListItem, city: City): LinePrice | undefined {
+  const lines = replacementIngredients(item);
+  if (!lines) return undefined;
+  const quotes = lines.map((l) => quoteItem({ key: l.key, amounts: [{ qty: l.qty, unit: l.unit }] }, city));
+  if (quotes.some((q) => !q)) return undefined;
+  return { cost: quotes.reduce((n, q) => n + q!.cost, 0), source: quotes[0]!.source, estimated: true };
 }
 
 export type WeekMoney = {

@@ -3,12 +3,40 @@ import type { Dish, HalalStatus, Ingredient, Section, SwapChoices } from "../typ
 import { catalogIngredient, INGREDIENTS, type IngredientKey } from "./ingredients";
 import { getLibraryDish } from "./library";
 import { normalize } from "./search";
+import { PASAR } from "../prices/pasar";
 
 // Ingredient editing (US-03). Edits are saved per dish and apply to every
 // meal that uses it. Editing a library dish saves a customised copy under
 // the same id; resetting deletes the copy.
 
 export const UNITS = ["g", "kg", "ml", "l", "tsp", "tbsp", "pcs", "cloves", "stalks", "leaves", "slices", "pieces", "bunch"] as const;
+export type EditorUnit = (typeof UNITS)[number];
+
+/** Recipe unit spelling (as in `per`) → the editor's unit. */
+const EDITOR_UNIT: Record<string, EditorUnit> = {
+  pcs: "pcs", clove: "cloves", stalk: "stalks", leaf: "leaves", slice: "slices", piece: "pieces", bunch: "bunch", tsp: "tsp",
+};
+
+/**
+ * The units that make sense for an ingredient, so eggs offer g, kg and pcs
+ * but not "bunch". Ingredients without a price entry offer every unit. The
+ * line's current unit always stays in the list.
+ */
+export function unitsFor(key: string, current?: string): string[] {
+  const entry = PASAR[key as IngredientKey];
+  if (!entry) return [...new Set<string>([...UNITS, ...(current ? [current] : [])])];
+  const units = new Set<string>(entry.base === "ml" ? ["ml", "l"] : entry.base === "g" ? ["g", "kg"] : []);
+  if (entry.base === "pcs" || entry.per?.pcs) units.add("pcs");
+  for (const u of Object.keys(entry.per ?? {})) {
+    const editor = EDITOR_UNIT[u];
+    if (editor) units.add(editor);
+    if (u === "tsp") units.add("tbsp");
+  }
+  if (entry.base === "pcs" && !units.size) units.add("pcs");
+  if (current) units.add(current);
+  const known: string[] = UNITS.filter((u) => units.has(u));
+  return [...known, ...[...units].filter((u) => !known.includes(u))];
+}
 
 const DEFAULT_UNIT: Record<Section, string> = {
   produce: "pcs",
@@ -21,8 +49,13 @@ const DEFAULT_UNIT: Record<Section, string> = {
 
 export function ingredientFromCatalog(key: IngredientKey, qty?: number, unit?: string): Ingredient {
   const section = INGREDIENTS[key].section;
-  const u = unit ?? DEFAULT_UNIT[section];
-  return catalogIngredient(key, qty ?? (u === "g" ? 100 : 1), u);
+  // Counted things start as a count ("1" egg, "1" clove of garlic, not "100 g"); the rest by their section.
+  const entry = PASAR[key];
+  const pieceUnit = entry?.piece && Object.keys(entry.per ?? {}).find((u) => entry.per![u] === entry.piece!.grams);
+  const counted = pieceUnit ? EDITOR_UNIT[pieceUnit] : entry && (entry.base === "pcs" || entry.per?.pcs) ? "pcs" : undefined;
+  const options = unitsFor(key);
+  const u = unit ?? counted ?? (options.includes(DEFAULT_UNIT[section]) ? DEFAULT_UNIT[section] : options[0]);
+  return catalogIngredient(key, qty ?? (u === "g" || u === "ml" ? 100 : 1), u);
 }
 
 /** An ingredient the catalog doesn't know. Its key is derived from the name so it still merges. */

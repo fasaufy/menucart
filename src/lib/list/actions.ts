@@ -1,4 +1,5 @@
 import { AI_GENERATION_ENABLED } from "../ai-config";
+import { replacementRef } from "./replacement";
 import { db, getMeta, getSettings, recordDeletes } from "../db";
 import { listItemKey } from "../sync/keys";
 import { getLibraryDish } from "../dishes/library";
@@ -141,11 +142,11 @@ export async function needsHalalReview(weekId: string) {
 }
 
 /** "Can't find": buy something else instead (label shown on the list), or undefined to undo. */
-export function replaceItem(weekId: string, key: string, replacedBy: string | undefined, cost?: number) {
-  // The replacement's price stands in for the original's; undoing goes back to the estimate.
+export function replaceItem(weekId: string, key: string, optionId: string | undefined) {
+  // The replacement is priced as an estimate from what it is; either way an old own price no longer applies.
   return db.listItems.update([weekId, key], {
-    replacedBy,
-    userPrice: replacedBy ? cost : undefined,
+    replacedBy: optionId ? replacementRef(optionId) : undefined,
+    userPrice: undefined,
     state: "to_buy",
     updatedAt: Date.now(),
   });

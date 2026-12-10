@@ -1,5 +1,6 @@
 "use client";
 
+import { dishText } from "@/lib/dishes/text-id";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertIcon, InfoIcon } from "@/components/icons";
@@ -93,7 +94,8 @@ export function ReviewScreen() {
                       <p className="flex items-start gap-2 rounded-row border border-halal-flag-border bg-halal-flag-bg px-3 py-2 text-sm leading-[1.4] font-medium text-halal-flag-text">
                         <AlertIcon size={16} className="mt-0.5 shrink-0" />
                         <span>
-                          {t.halal.non_halal}: {ing.name} {formatQty(ing.qty, ing.unit, factor, t, language)} · {rule.role}
+                          {t.halal.non_halal}: {language === "id" ? (ing.localName ?? ing.name) : ing.name}{" "}
+                          {formatQty(ing.qty, ing.unit, factor, t, language)} · {dishText(rule.role, language)}
                         </span>
                       </p>
                       <SwapPicker

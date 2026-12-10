@@ -26,6 +26,14 @@ const g = (qty: number): Amount[] => [{ qty, unit: "g" }];
 const round500 = (n: number) => Math.round(n / 500) * 500;
 
 describe("quoteItem", () => {
+  it("prices eggs saved as pieces the same as pcs", () => {
+    const pcs = quoteItem(item("egg", [{ qty: 6, unit: "pcs" }]), SALATIGA);
+    expect(pcs).toBeDefined();
+    expect(quoteItem(item("egg", [{ qty: 6, unit: "piece" }]), SALATIGA)).toEqual(pcs);
+    // Ginger's "piece" is a knob, with its own weight.
+    expect(quoteItem(item("ginger", [{ qty: 2, unit: "piece" }]), SALATIGA)?.needed).toEqual({ qty: 30, unit: "g" });
+  });
+
   it("prices Bapanas items per sell unit, rounded up to what's sellable", () => {
     const chicken = BAPANAS_NATIONAL["Daging Ayam Ras"].price;
     expect(quoteItem(item("chicken", g(500)), SALATIGA)).toMatchObject({

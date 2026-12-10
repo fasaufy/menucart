@@ -3,7 +3,8 @@ import { linePrice, quoteItem } from "../prices/price";
 import { getStrings } from "../strings";
 import type { City, ListItem } from "../types";
 import { groupByStall, type Stall } from "./stalls";
-import { formatAmount, formatBuy, roundForShopping } from "./units";
+import { replacementLabel } from "./replacement";
+import { formatAmount, formatBuy, roundForShopping, toBase } from "./units";
 
 // "Titip belanja" (L7): the list for whoever shops, as one WhatsApp message.
 // Always in Bahasa Indonesia, whatever the app's language: it goes to the
@@ -48,7 +49,10 @@ export function titipText(items: ListItem[], { budget, city, date, rupiahForLoos
   for (const { stall, items: group } of groupByStall(toBuy)) {
     lines.push("", `${ICONS[stall]} ${id.stalls[stall]}`);
     for (const item of [...group].sort((a, b) => name(a).localeCompare(name(b)))) {
-      const what = item.replacedBy ? `${item.replacedBy} (pengganti ${name(item)})` : `${name(item)} ${amount(item)}`;
+      const replacement = replacementLabel(item, "id", (qty, unit) =>
+        formatAmount(roundForShopping(toBase({ qty, unit })), id.units, "id-ID"),
+      );
+      const what = replacement ? `${replacement} (pengganti ${name(item)})` : `${name(item)} ${amount(item)}`;
       lines.push(`• ${what}${item.note ? `, ${item.note}` : ""}`);
     }
   }

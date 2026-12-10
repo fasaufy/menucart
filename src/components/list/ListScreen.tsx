@@ -33,7 +33,7 @@ import { getStrings, type Strings } from "@/lib/strings";
 import type { City, Day, Language, ListItem } from "@/lib/types";
 import { BudgetMeter } from "./BudgetMeter";
 import { CantFindSheet } from "./CantFindSheet";
-import { aisleDetail, byName, itemNames, lineMoney, monthLabel, rowRight } from "./format";
+import { aisleDetail, byName, itemNames, lineMoney, monthLabel, replacementName, rowRight } from "./format";
 import { ItemSheet, type ItemSheetMode } from "./ItemSheet";
 import { SwapsSheet } from "./SwapsSheet";
 import { TitipSheet } from "./TitipSheet";
@@ -217,6 +217,11 @@ export function ListScreen() {
         )}
 
         {shownChange && <ChangeBanner change={shownChange} weekId={list.weekId} t={t} language={language} />}
+
+        {/* "Always apply halal swaps" skips the review, where this is usually said. */}
+        {settings.halalMode && settings.autoSwap && items.some((i) => i.swappedFrom) && (
+          <p className="text-center text-xs text-text-muted">{t.swap.disclaimer}</p>
+        )}
 
         {today && list.weekId < weekStartOf(today, settings.weekStartsOn) && (
           <RolloverBanner
@@ -585,10 +590,10 @@ const ListRow = memo(
             badges && (
               <>
                 {isNew && <NewTag label={t.list.newTag} />}
-                {item.swappedFrom && <SwapTag from={item.swappedFrom} t={t} />}
+                {item.swappedFrom && <SwapTag from={item.swappedFrom} t={t} language={language} />}
                 {halalMode && item.halal === "non_halal" && <HalalBadge t={t} status="non_halal" />}
                 {halalMode && item.halal === "check" && <HalalBadge t={t} status="check" label={t.list.checkHalal} />}
-                {item.replacedBy && <span className="text-xs font-medium">→ {item.replacedBy}</span>}
+                {item.replacedBy && <span className="text-xs font-medium">→ {replacementName(item, t, language)}</span>}
               </>
             )
           }

@@ -134,7 +134,16 @@ export function SignupPromptSheet({ when, variant, t }: { when: boolean; variant
 export function SignupBanner({ plannedDishes, t }: { plannedDishes: number; t: Strings }) {
   const canNudge = useCanNudge();
   const [dismissed, setDismissed] = useState(false);
-  if (!canNudge || dismissed || plannedDishes < 5) return null;
+  // One prompt per session: none if the first-list sheet already showed this session.
+  const [alreadyPrompted] = useState(() => typeof window !== "undefined" && promptedThisSession());
+  const open = canNudge && !dismissed && !alreadyPrompted && plannedDishes >= 5;
+  useEffect(() => {
+    if (!open) return;
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {}
+  }, [open]);
+  if (!open) return null;
   return (
     <div role="region" aria-label={t.auth.prompts.banner(plannedDishes)} className="flex flex-col gap-1 rounded-sheet bg-notice p-1 shadow-float">
       <div className="flex flex-col gap-0.5 p-4">

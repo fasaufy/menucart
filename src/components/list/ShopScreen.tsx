@@ -17,7 +17,10 @@ import { getStrings, type Strings } from "@/lib/strings";
 import { PROVINCE_AVERAGE } from "@/lib/region/places";
 import type { City, Language, ListItem } from "@/lib/types";
 import { CantFindSheet } from "./CantFindSheet";
-import { amountLines, groupBySection, itemNames, lineMoney, rowRight } from "./format";
+import { amountLines, byName, itemNames, lineMoney, replacementName, rowRight } from "./format";
+import { groupByStall } from "@/lib/list/stalls";
+import { HalalBadge } from "@/components/ui/HalalBadge";
+import { ingredientNameIn } from "@/lib/dishes/text-id";
 
 export function ShopScreen() {
   const list = useActiveList();
@@ -98,13 +101,13 @@ export function ShopScreen() {
             </p>
           )}
 
-          {groupBySection(toBuy, language).map(({ section, items }) => (
-            <Group key={section}>
+          {groupByStall(toBuy).map(({ stall, items }) => (
+            <Group key={stall}>
               <GroupHeader>
-                <h2 className="text-body font-medium">{t.sections[section]}</h2>
+                <h2 className="text-body font-medium">{t.stalls[stall]}</h2>
               </GroupHeader>
               <ul className="flex flex-col gap-1">
-                {items.map((item) => (
+                {byName(items, language).map((item) => (
                   <ShopRow
                     key={item.key}
                     item={item}
@@ -146,7 +149,7 @@ export function ShopScreen() {
                 <h2 className="text-body font-medium">{t.shop.inBasket(bought.length)}</h2>
                 {!basketOpen && (
                   <span className="line-clamp-2 w-full text-sm text-text-muted line-through">
-                    {bought.map((i) => i.replacedBy ?? itemNames(i, language).primary).join(" · ")}
+                    {bought.map((i) => replacementName(i, t, language) ?? itemNames(i, language).primary).join(" · ")}
                   </span>
                 )}
               </button>
@@ -190,11 +193,12 @@ const ShopRow = memo(
     const { primary } = itemNames(item, language);
     const money = lineMoney(item, city, t, language);
     // A can't-find replacement shows as the thing to buy, with the original underneath.
-    const title = item.replacedBy ?? primary;
+    const replacement = replacementName(item, t, language);
+    const title = replacement ?? primary;
     const detail = [
-      item.replacedBy ? t.cantFind.instead(primary) : (money.amount ?? (money.unit ? null : amountLines(item, t, language).join(" + "))),
+      item.replacedBy ? t.cantFind.instead(primary) : (money.amount ?? (money.unit || !money.price ? null : amountLines(item, t, language).join(" + "))),
       halalMode && item.halal === "check" && !item.replacedBy ? t.shop.checkHalal : null,
-      item.swappedFrom ? `${t.swap.tag} ${t.swap.forOriginal(item.swappedFrom)}` : null,
+      item.swappedFrom ? `${t.swap.tag} ${t.swap.forOriginal(ingredientNameIn(item.swappedFrom, language))}` : null,
       item.noLongerNeeded ? t.list.noLongerNeeded : null,
     ]
       .filter(Boolean)
@@ -213,6 +217,7 @@ const ShopRow = memo(
             if (checked) void track("item_ticked_while_shopping", { week_start: weekId });
           }}
           {...rowRight(item, money, t, language)}
+          extra={halalMode && item.halal === "non_halal" && !item.replacedBy ? <HalalBadge t={t} status="non_halal" /> : undefined}
         />
         {/* Under the name (checkbox 22px + 12px gap), so the name and price keep the full width. */}
         {onCantFind && (

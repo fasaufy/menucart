@@ -18,7 +18,7 @@ import { dishCost } from "@/lib/prices/price";
 import type { Strings } from "@/lib/strings";
 import type { City, Day, Dish, Language, ListItem, Meal } from "@/lib/types";
 import { dayName } from "@/lib/week";
-import { amountLines, itemNames, lineMoney, rowRight } from "./format";
+import { amountLines, itemNames, lineMoney, replacementName, rowRight } from "./format";
 import type { ItemSheetMode } from "./ItemSheet";
 
 const MEAL_TAG: Record<Meal, string> = {
@@ -223,7 +223,7 @@ const MenuLine = memo(
           : item?.state === "skipped"
             ? t.cantFind.skippedLabel
             : item?.replacedBy
-              ? `→ ${item.replacedBy}`
+              ? `→ ${replacementName(item, t, language) ?? ""}`
               : null;
     // The price is the whole line's, shared with other dishes; the detail says how much this dish uses.
     const others = item?.uses.filter((u) => u.dishId !== dishId).map((u) => u.dishName) ?? [];
@@ -247,7 +247,7 @@ const MenuLine = memo(
           extra={
             badges && (
               <>
-                {line.swappedFrom && <SwapTag from={line.swappedFrom} t={t} />}
+                {line.swappedFrom && <SwapTag from={line.swappedFrom} t={t} language={language} />}
                 {halalMode && line.halal === "non_halal" && <HalalBadge t={t} status="non_halal" />}
                 {halalMode && line.halal === "check" && <HalalBadge t={t} status="check" label={t.list.checkHalal} />}
               </>

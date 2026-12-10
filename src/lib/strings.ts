@@ -194,7 +194,7 @@ const en = {
   budget: {
     label: "Your weekly budget",
     perWeek: "/ week",
-    hint: "Common for two people: Rp150rb–250rb a week.",
+    hint: "Common for two people: Rp150k–250k a week.",
     low: (amount: string, people: number) =>
       `${amount} is low for ${people === 1 ? "one person" : people === 2 ? "two people" : `${people} people`}. You can still continue.`,
     shortcuts: "Budget shortcuts",
@@ -202,8 +202,10 @@ const en = {
     left: (amount: string) => `${amount} left`,
     over: (amount: string) => `${amount} over`,
     meter: (spend: string, budget: string, rest: string) => `${spend} of your ${budget} budget, ${rest}`,
-    /** After the total when there's no budget: "Rp142.500 this week". */
-    thisWeek: "this week",
+    /** After the total when there's no budget: "Rp142.500 for the week" (any week, not only this one). */
+    thisWeek: "for the week",
+    /** Short thousands on budget chips: "150k". */
+    thousands: "k",
     skip: "Skip for now",
     overNote: (swaps: number) =>
       swaps ? `Over budget · ${swaps} cheaper ${swaps === 1 ? "swap" : "swaps"} for this week` : "Over budget",
@@ -520,6 +522,11 @@ const en = {
     butir: (n: number): string => (n <= 1 ? "pc" : "pcs"),
     siung: (n: number): string => (n <= 1 ? "clove" : "cloves"),
   } satisfies Record<SellUnit, (n: number) => string>,
+  /** The dish editor's unit picker. */
+  unitNames: {
+    g: "g", kg: "kg", ml: "ml", l: "l", tsp: "tsp", tbsp: "tbsp", pcs: "pcs",
+    cloves: "cloves", stalks: "stalks", leaves: "leaves", slices: "slices", pieces: "pieces", bunch: "bunch",
+  } as Record<string, string>,
   units: {
     tsp: "tsp",
     tbsp: "tbsp",
@@ -735,7 +742,8 @@ const id: Strings = {
     left: (amount) => `Sisa ${amount}`,
     over: (amount) => `Lebih ${amount}`,
     meter: (spend, budget, rest) => `${spend} dari anggaran ${budget}, ${rest.toLowerCase()}`,
-    thisWeek: "minggu ini",
+    thisWeek: "seminggu",
+    thousands: "rb",
     skip: "Lewati dulu",
     overNote: (swaps) => (swaps ? `Lewat anggaran · ${swaps} pengganti lebih murah minggu ini` : "Lewat anggaran"),
   },
@@ -923,7 +931,7 @@ const id: Strings = {
   list: {
     title: "Daftar belanja",
     summary: (spend, budget, toBuy, atHome) =>
-      `${budget ? `${spend} dari ${budget}` : `${spend} minggu ini`} · ${toBuy} dibeli · ${atHome} ada di rumah`,
+      `${budget ? `${spend} dari ${budget}` : `${spend} minggu ini`} · ${toBuy} perlu dibeli · ${atHome} ada di rumah`,
     emptyTitle: "Belum ada daftar",
     emptyHint: "Rencanakan beberapa menu, lalu buat daftarnya.",
     goPlan: "Rencanakan minggu ini",
@@ -1034,6 +1042,10 @@ const id: Strings = {
     cup: () => "cup",
     butir: () => "butir",
     siung: () => "siung",
+  },
+  unitNames: {
+    g: "g", kg: "kg", ml: "ml", l: "liter", tsp: "sdt", tbsp: "sdm", pcs: "buah",
+    cloves: "siung", stalks: "batang", leaves: "lembar", slices: "iris", pieces: "ruas", bunch: "ikat",
   },
   units: {
     tsp: "sdt",
