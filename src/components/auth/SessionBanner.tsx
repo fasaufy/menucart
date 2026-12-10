@@ -1,5 +1,6 @@
 "use client";
 
+import { AUTH_ENABLED } from "@/lib/account";
 import Link from "next/link";
 import { useAccount } from "@/lib/account";
 import { useMeta } from "@/lib/hooks";
@@ -13,7 +14,7 @@ import type { Strings } from "@/lib/strings";
 export function SessionBanner({ t }: { t: Strings }) {
   const account = useAccount();
   const lastUser = useMeta("lastUser");
-  if (!account.loaded || account.signedIn || !lastUser) return null;
+  if (!AUTH_ENABLED || !account.loaded || account.signedIn || !lastUser) return null;
   return (
     <div role="status" className="flex items-center justify-between gap-3 bg-[#ecebe5] px-5 py-2">
       <p className="text-sm">{t.auth.expiredBanner}</p>

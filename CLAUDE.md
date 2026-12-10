@@ -74,6 +74,8 @@ Check the current docs for Clerk, Next.js and any PWA library before wiring them
 
 ## Auth & first run (as built)
 
+- **Public launch (10 Dec 2026) is guest-only:** `SIGN_IN_ON = false` in `src/lib/auth-config.ts` keeps `AUTH_ENABLED` false even with Clerk keys set. No ClerkProvider, no sync, Welcome shows only "Get started". Synced server copies from the trials were deleted. Bringing accounts back needs a Clerk production instance (own domain), the flag on, and the privacy page updated first.
+- Terms and Privacy (`src/app/(focus)/terms|privacy/page.tsx`) are in both languages (`LegalPage` takes `{ en, id }`); the contact address is `CONTACT_EMAIL` in `src/lib/contact.ts` (the Contact section is hidden while it's empty).
 - Clerk switches on only when `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set (`src/lib/auth-config.ts`); without keys the app is guest-only and sign-in screens say so. See `.env.example`.
 - Clerk dashboard: Email address required, **Email verification code** and **Email verification link** on for sign-up and sign-in, passwords off.
 - One email field: `signIn.emailCode.sendCode`, falling back to `signUp.create` on `form_identifier_not_found` (`src/lib/signin.ts`). The code is primary; "Email me a sign-in link instead" sends a link. Clerk sends either a code or a link per email, not both in one (custom email templates need a paid plan).

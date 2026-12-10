@@ -137,7 +137,6 @@ const en = {
   legal: {
     terms: "Terms",
     privacy: "Privacy policy",
-    draft: "Draft: this text hasn't been reviewed by a lawyer yet and will be replaced before public launch.",
   },
   welcome: {
     title: "Plan the week. Get the list.",
@@ -145,6 +144,8 @@ const en = {
     email: "Continue with email",
     guest: "Try without an account",
     note: "No password needed. Guest plans stay on this phone only.",
+    start: "Get started",
+    noteLocal: "No account needed. Everything you plan is saved on this phone.",
   },
   onboarding: {
     title: "Let's set up your kitchen",
@@ -295,7 +296,7 @@ const en = {
     keepAndSignOut: "Keep it and sign out",
     clearAndSignOut: "Remove it and sign out",
     cancel: "Cancel",
-    authOff: "Sign-in isn't set up on this build yet. Everything is saved on this phone.",
+    authOff: "Everything you plan is saved on this phone, and nothing is sent to our servers. Clearing browser data or uninstalling the app deletes it.",
     deleteAccount: "Delete my account",
     deleteAccountTitle: "Delete your account?",
     deleteAccountHint: "This permanently deletes your MenuCart account and everything saved on this phone. It can't be undone.",
@@ -677,7 +678,6 @@ const id: Strings = {
   legal: {
     terms: "Ketentuan",
     privacy: "Kebijakan Privasi",
-    draft: "Draf: teks ini belum ditinjau ahli hukum dan akan diganti sebelum peluncuran. Isi halaman masih dalam bahasa Inggris.",
   },
   welcome: {
     title: "Rencanakan seminggu. Dapatkan daftarnya.",
@@ -685,6 +685,8 @@ const id: Strings = {
     email: "Lanjut dengan email",
     guest: "Coba tanpa akun",
     note: "Tanpa kata sandi. Rencana tamu hanya tersimpan di HP ini.",
+    start: "Mulai",
+    noteLocal: "Tanpa akun. Semua yang kamu rencanakan tersimpan di HP ini.",
   },
   onboarding: {
     title: "Atur dapurmu dulu",
@@ -829,7 +831,7 @@ const id: Strings = {
     keepAndSignOut: "Simpan dan keluar",
     clearAndSignOut: "Hapus dan keluar",
     cancel: "Batal",
-    authOff: "Fitur masuk belum diaktifkan di versi ini. Semua tersimpan di HP ini.",
+    authOff: "Semua yang kamu rencanakan tersimpan di HP ini dan tidak dikirim ke server kami. Menghapus data browser atau aplikasi akan menghapusnya.",
     deleteAccount: "Hapus akunku",
     deleteAccountTitle: "Hapus akunmu?",
     deleteAccountHint: "Akun MenuCart dan semua data di HP ini akan dihapus permanen. Tidak bisa dibatalkan.",

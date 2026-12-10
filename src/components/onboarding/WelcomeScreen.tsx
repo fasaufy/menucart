@@ -1,5 +1,6 @@
 "use client";
 
+import { AUTH_ENABLED } from "@/lib/auth-config";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -47,14 +48,23 @@ export function WelcomeScreen() {
       </div>
       <div className="flex flex-col gap-5 px-5 pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
         <div className="flex flex-col gap-2">
-          <Link href="/sign-in" className={buttonClasses()}>
-            {t.welcome.email}
-          </Link>
-          <Link href="/onboarding" className={buttonClasses("secondary")}>
-            {t.welcome.guest}
-          </Link>
+          {AUTH_ENABLED ? (
+            <>
+              <Link href="/sign-in" className={buttonClasses()}>
+                {t.welcome.email}
+              </Link>
+              <Link href="/onboarding" className={buttonClasses("secondary")}>
+                {t.welcome.guest}
+              </Link>
+            </>
+          ) : (
+            // Guest-only: no accounts yet, so no sign-in choice.
+            <Link href="/onboarding" className={buttonClasses()}>
+              {t.welcome.start}
+            </Link>
+          )}
         </div>
-        <p className="text-center text-xs text-text-muted">{t.welcome.note}</p>
+        <p className="text-center text-xs text-text-muted">{AUTH_ENABLED ? t.welcome.note : t.welcome.noteLocal}</p>
       </div>
     </main>
   );
